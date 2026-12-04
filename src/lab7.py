@@ -1,28 +1,56 @@
-# Місце для вашого коду
-# Будь ласка, видаліть цей коментар та напишіть тут код для вашого варіанту
+def read_books(filename):
+    books = []
+    with open(filename, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split(",")
+            if len(parts) != 3:
+                print(f"Пропущено некоректний рядок: {line}")
+                continue
+            books.append(parts)
+    return books
 
-# Приклад: Демонстраційний код
-# Ви можете видалити або закоментувати цей код перед тим, як писати свій
+
 try:
-    # Спроба відкрити файл input.txt для читання
-    # 'with' гарантує, що файл буде автоматично закритий
-    with open("input.txt", "r", encoding="utf-8") as file:
-        content = file.read()
-        print("Вміст файлу input.txt:")
-        print(content)
+    books = read_books("books.txt")
 except FileNotFoundError:
-    # Обробка помилки, якщо файл не знайдено
-    print("Помилка: Файл 'input.txt' не знайдено!")
-    # Створюємо файл, щоб уникнути помилки при наступних запусках
-    with open("input.txt", "w", encoding="utf-8") as file:
-        file.write("Це демонстраційний вміст файлу input.txt.")
-    print("Створено новий файл 'input.txt' з демонстраційним вмістом.")
+    print("Файл books.txt не знайдено.")
+    exit()
 except IOError as e:
-    # Обробка інших помилок вводу/виводу
-    print(f"Помилка читання файлу: {e}")
+    print(f"Помилка читання файлу books.txt: {e}")
+    exit()
 
-print("\n" + "="*30 + "\n") # Розділювач для кращої читабельності
+print("Список книг:")
+for author, title, year in books:
+    print(f"{title} ({author}, {year})")
 
-# Тут починайте писати код для вашого варіанту
-# Не забудьте створити відповідні файли з даними (наприклад, data1.txt, names.txt, і т.д.)
-# відповідно до вашого завдання.
+year = input("\nВведіть рік: ").strip()
+try:
+    with open("books_by_year.txt", "w", encoding="utf-8") as f:
+        count = 0
+        for author, title, book_year in books:
+            if book_year == year:
+                f.write(f"{author},{title},{book_year}\n")
+                count += 1
+    print(f"Книг за {year} роком записано у books_by_year.txt: {count}")
+except IOError as e:
+    print(f"Помилка запису у файл books_by_year.txt: {e}")
+
+filename = input("\nВведіть ім'я файлу: ").strip()
+try:
+    all_books = read_books(filename)
+    remaining = [b for b in all_books if b[0] != "Шевченко"]
+
+    with open(filename, "w", encoding="utf-8") as f:
+        for author, title, book_year in remaining:
+            f.write(f"{author},{title},{book_year}\n")
+
+    print(f"\nКниги після видалення автора Шевченко (файл {filename}):")
+    for author, title, book_year in remaining:
+        print(f"{title} ({author}, {book_year})")
+except FileNotFoundError:
+    print(f"Помилка: файл '{filename}' не знайдено.")
+except IOError as e:
+    print(f"Помилка роботи з файлом '{filename}': {e}")
